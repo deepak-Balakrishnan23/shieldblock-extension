@@ -200,8 +200,39 @@ describe('payload walk safety', () => {
     assert.equal(looksLikeInnertubePayload({ contents: {} }), true);
     assert.equal(looksLikeInnertubePayload({ adPlacements: [] }), true);
     assert.equal(looksLikeInnertubePayload({ theme: 'dark' }), false);
-    assert.equal(looksLikeInnertubePayload([{ contents: {} }]), false);
+    // get_watch and watch?pbj=1 answer with an array of parts.
+    assert.equal(looksLikeInnertubePayload([{ page: 'watch' }, { playerResponse: {} }]), true);
+    assert.equal(looksLikeInnertubePayload([{ theme: 'dark' }]), false);
     assert.equal(looksLikeInnertubePayload(null), false);
+  });
+
+  it('drops Shorts sequence entries that are ads', () => {
+    const pruned = prune({
+      entries: [
+        { command: { reelWatchEndpoint: { videoId: 'short-1' } } },
+        { command: { reelWatchEndpoint: { videoId: 'ad', adClientParams: { isAd: true } } } },
+        { command: { reelWatchEndpoint: { videoId: 'short-2', adClientParams: { isAd: false } } } },
+      ],
+    });
+    assert.deepEqual(
+      pruned.entries.map((entry) => entry.command.reelWatchEndpoint.videoId),
+      ['short-1', 'short-2'],
+    );
+  });
+
+  it('strips ads from the array-shaped get_watch response', () => {
+    const pruned = prune([{ playerResponse: playerResponseWithAds() }, { response: {} }]);
+    assert.equal('adPlacements' in pruned[0].playerResponse, false);
+    assert.equal('adSlots' in pruned[0].playerResponse, false);
+  });
+
+  it('intercepts the URLs that carry a player response', () => {
+    const { isInnertubeUrl } = loadScriptlet().__shieldblockYtInternals;
+    assert.equal(isInnertubeUrl('/youtubei/v1/get_watch?prettyPrint=false'), true);
+    assert.equal(isInnertubeUrl('/youtubei/v1/reel/reel_watch_sequence'), true);
+    assert.equal(isInnertubeUrl('https://www.youtube.com/watch?v=abc&pbj=1'), true);
+    assert.equal(isInnertubeUrl('/playlist?list=PL1'), true);
+    assert.equal(isInnertubeUrl('/s/player/base.js'), false);
   });
 });
 

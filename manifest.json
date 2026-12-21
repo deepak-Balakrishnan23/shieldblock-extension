@@ -238,6 +238,11 @@
         "id": "gen-ext-21",
         "enabled": false,
         "path": "rules/generated/ext-21.json"
+      },
+      {
+        "id": "gen-ext-22",
+        "enabled": false,
+        "path": "rules/generated/ext-22.json"
       }
     ]
   },

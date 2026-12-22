@@ -39,6 +39,23 @@
   <p>Older pieces drop off the list after a week, but every one of them stays in the archive, which is searchable by date, by author, and by the neighbourhood the story covers.</p>
   <div id="ad-wrapper"><div class="taboola-widget">Recommended links</div></div>
 </div>
+<!-- Ordinary page parts whose names merely contain an ad-like fragment. -->
+<div id="real-content">
+  <form id="billing-address">Billing address</form>
+  <button id="btn-add-to-cart">Add to cart</button>
+  <div id="site-admin">Admin</div>
+  <article id="abe-1-pos1-adaptive-culture">News story</article>
+  <div data-slot="card">Component library card</div>
+  <div class="promo-code">Promo code</div>
+  <aside role="complementary" aria-label="Reading list">Reading list</aside>
+</div>
+<!-- Real ad slots the same rules still have to catch. -->
+<div id="ad-slots">
+  <div id="div-gpt-ad-123-0">ad</div>
+  <div id="sidebar-ad">ad</div>
+  <div id="top-ad-container">ad</div>
+  <aside role="complementary" aria-label="Ad sidebar">ad</aside>
+</div>
 <!-- Target of a user's custom cosmetic rule, when the runner saves one. -->
 <div id="custom-target" class="custom-hide">custom rule target</div>
 
@@ -152,6 +169,11 @@ window.__progress = [];
   record('pageWrapperDisplay', displayOf('page-wrapper'));
   record('adWrapperDisplay', displayOf('ad-wrapper'));
   record('customTargetDisplay', displayOf('custom-target'));
+  const childrenWhere = (id, hidden) => [...document.getElementById(id).children]
+    .filter((child) => (getComputedStyle(child).display === 'none') === hidden)
+    .map((child) => child.id || child.textContent);
+  record('hiddenRealContent', childrenWhere('real-content', true));
+  record('visibleAdSlots', childrenWhere('ad-slots', false));
   record('tcfapiStubbed', typeof window.__tcfapi === 'function');
   record('setTimeoutWrapped', window.setTimeout.__shieldblockWrapped === true);
   record('googletagStubbed', typeof (window.googletag && window.googletag.pubads) === 'function');

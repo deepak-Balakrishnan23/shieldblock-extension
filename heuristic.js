@@ -49,7 +49,6 @@
   const DATA_AD_ATTRIBUTES = Object.freeze([
     'data-ad',
     'data-adunit',
-    'data-slot',
     'data-google-query-id',
     'data-ad-client',
     'data-ad-slot',

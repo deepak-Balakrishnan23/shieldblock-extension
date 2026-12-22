@@ -522,6 +522,8 @@ function buildChecks(youtube, offsite, control) {
     ['article with an inline ad kept', offsite.articleDisplay, 'block'],
     ['page wrapper around a widget kept', offsite.pageWrapperDisplay, 'block'],
     ['widget slot hidden', offsite.adWrapperDisplay, 'none'],
+    ['content with ad-like names kept', json(offsite.hiddenRealContent), '[]'],
+    ['ad slots matched by name hidden', json(offsite.visibleAdSlots), '[]'],
 
     // Scriptlets run only on the sites they were written for.
     ['all-sites scriptlets registered', offsite.googletagStubbed, true],

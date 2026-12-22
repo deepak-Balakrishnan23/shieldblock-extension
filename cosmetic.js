@@ -39,7 +39,6 @@
     'sponsored-content',
     'sponsored-post',
     'promoted',
-    'promo',
     'native-ad',
     'native-ads',
     'dfp-ad',
@@ -97,7 +96,6 @@
     '[data-ad]',
     '[data-ads]',
     '[data-adunit]',
-    '[data-slot]',
     '[data-google-query-id]',
     '[data-ad-client]',
     '[data-ad-slot]',
@@ -113,7 +111,8 @@
     '[data-test-id="ad"]',
     '[aria-label="Advertisement"]',
     '[aria-label="Sponsored"]',
-    '[role="complementary"][aria-label*="ad"]',
+    '[role="complementary"][aria-label~="ad" i]',
+    '[role="complementary"][aria-label*="advert" i]',
   ]);
   const IFRAME_PATTERNS = Object.freeze([
     'iframe[src*="doubleclick"]',
@@ -165,7 +164,9 @@
       `#${idName}`,
       `[id="${idName}"]`,
       `[id^="${idName}-"]`,
-      `[id*="-${idName}"]`,
+      // Whole words only: a bare `-ad` also matches `-address` and `-add-to-cart`.
+      `[id$="-${idName}"]`,
+      `[id*="-${idName}-"]`,
     ];
   }
 
@@ -286,7 +287,6 @@
       '.ytp-paid-content-overlay',
     ]),
     'facebook.com': Object.freeze([
-      '[data-pagelet*="ad"]',
       'div[aria-label="Sponsored"]',
       'a[aria-label="Sponsored"]',
       '[data-testid="placementTracking"]',
@@ -306,7 +306,6 @@
       'article:has(span[aria-label="Sponsored"])',
       'article:has(a[href*="/ads/"])',
       'div[role="dialog"] article:has(span[aria-label="Sponsored"])',
-      'section main article:has(header span[dir="auto"]:is(:first-child))',
     ]),
     'linkedin.com': Object.freeze([
       '.ad-banner-container',

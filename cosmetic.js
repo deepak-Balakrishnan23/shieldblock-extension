@@ -278,11 +278,23 @@
 
       /* --- Shorts --- */
       'ytd-reel-video-renderer:has(ytd-ad-slot-renderer)',
+      '#shorts-inner-container > .ytd-shorts:has(> .ytd-reel-video-renderer > ytd-ad-slot-renderer)',
       'ytm-promoted-video-renderer',
       'ytm-companion-slot',
 
+      /* --- m.youtube.com (mobile web) --- */
+      'ad-slot-renderer',
+      'ytm-rich-item-renderer:has(> ad-slot-renderer)',
+      'ytm-companion-ad-renderer',
+
+      /* --- Shopping promos (EasyList) --- */
+      'ytd-merch-shelf-renderer',
+      '#shopping-timely-shelf',
+      'yt-overlay-product-sticker',
+
       /* --- Player promos that are not part of the video --- */
       '.ytp-suggested-action',
+      '.ytp-suggested-action-badge',
       '.ytp-paid-content-overlay',
     ]),
     'facebook.com': Object.freeze([

@@ -53,6 +53,7 @@
         'adSlot',
         'adSlotAndLayoutMetadata',
         'adSlotRenderer',
+        'adsEngagementPanelContentRenderer',
         'adsEngagementPanelRenderer',
         'bannerPromoRenderer',
         'brandVideoShelfRenderer',
@@ -123,6 +124,8 @@
         'playerResponse',
         'frameworkUpdates',
         'items',
+        'entries',
+        'reelWatchSequenceResponse',
       ];
 
       // Recursion bounds. YouTube payloads nest deeply but not unboundedly;
@@ -204,6 +207,22 @@
       }
 
       /**
+       * Returns true for a Shorts sequence entry that is itself an ad. A Shorts
+       * ad is an ordinary reel carrying `adClientParams.isAd`, so deleting a key
+       * would leave the ad playing: the whole entry has to go (as uBO does for
+       * `entries.[-].command.reelWatchEndpoint.adClientParams.isAd`).
+       * @param {unknown} item
+       * @returns {boolean}
+       */
+      function isShortsAdEntry(item) {
+        try {
+          return Boolean(item?.command?.reelWatchEndpoint?.adClientParams?.isAd);
+        } catch {
+          return false;
+        }
+      }
+
+      /**
        * Returns true when an entry has been reduced to a husk — nothing left
        * but empty containers and tracking metadata. That is what an array entry
        * looks like once its ad renderer has been deleted, and dropping it is
@@ -270,7 +289,7 @@
 
             // Walk backwards so removals do not shift the pending indices.
             for (let index = node.length - 1; index >= 0; index -= 1) {
-              if (isEmptyHusk(node[index], 0)) {
+              if (isShortsAdEntry(node[index]) || isEmptyHusk(node[index], 0)) {
                 node.splice(index, 1);
                 count();
               }
@@ -306,8 +325,14 @@
        * @returns {boolean}
        */
       function looksLikeInnertubePayload(value) {
-        if (!isObject(value) || Array.isArray(value)) {
+        if (!isObject(value)) {
           return false;
+        }
+        // `/watch?pbj=1` and `/youtubei/v1/get_watch` answer with an array of
+        // parts (`[{page}, {playerResponse}, {response}]`), ads included.
+        if (Array.isArray(value)) {
+          return value.some((part) => isObject(part) && !Array.isArray(part)
+            && INNERTUBE_MARKERS.some((marker) => marker in part));
         }
         return INNERTUBE_MARKERS.some((marker) => marker in value);
       }
@@ -318,7 +343,10 @@
        * @returns {boolean}
        */
       function isInnertubeUrl(url) {
-        return typeof url === 'string' && url.includes('/youtubei/');
+        // Besides /youtubei/, the SPA fetches watch and playlist pages as JSON
+        // (`/watch?v=…&pbj=1`, `/playlist?list=…`), and those carry the player
+        // response with its ad schedule too.
+        return typeof url === 'string' && /\/youtubei\/|\/(?:watch|playlist)\?/.test(url);
       }
 
       /**
@@ -975,7 +1003,7 @@
       // browser. Non-enumerable so it does not show up in a page's own scans.
       try {
         Object.defineProperty(root, '__shieldblockYtInternals', {
-          value: Object.freeze({ pruneAds, looksLikeInnertubePayload, isEmptyHusk }),
+          value: Object.freeze({ pruneAds, looksLikeInnertubePayload, isEmptyHusk, isInnertubeUrl }),
           configurable: true,
           enumerable: false,
           writable: false,
